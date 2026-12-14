@@ -3,20 +3,74 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <title>What gives you energy? · Advent of AI Slop, Day 13</title>
+    <meta name="description" content="Explore an illustrated map of how food, sleep, water, movement, daylight and connection shape your energy. Then try the quiz." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="What gives you energy?" />
+    <meta property="og:description" content="Where does your body get fuel? What helps you feel awake? Explore six everyday influences on energy and take a quick quiz." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
+    <meta property="og:image:alt" content="A woman leaps between illustrations of food, sleep, water, movement, daylight and connection." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fff8e8" />
+    <meta name="color-scheme" content="only light" />
+    <!-- A forced color inversion can give the transparent layers of the diagram opaque backgrounds. -->
+    <meta name="darkreader-lock" />
+    <link rel="icon" type="image/svg+xml" href="./bolt.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
-    <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
     <advent-badge day="13" name="Energy sources"></advent-badge>
-    <main id="app"></main>
+    <main>
+      <header>
+        <h1>What gives you <em>energy?<svg aria-hidden="true" viewBox="0 0 302 24" preserveAspectRatio="none">
+          <path d="M4 19Q108 -8 294 11Q300 12 300 15Q299 17 291 16Q149 5 12 23Q0 24 4 19Z"/>
+        </svg></em></h1>
+        <p>Pick a source to see how it works.</p>
+      </header>
+      <section class="map" aria-label="Six influences on your energy">
+        <div class="figure" aria-hidden="true">
+          <img src="./jumper.webp" width="1254" height="1254" alt="" fetchpriority="high" />
+          <svg class="sparks" viewBox="0 0 400 400">
+            <defs>
+              <path id="star" d="M0 -19 Q2 -2 14 0 Q1 3 0 19 Q-3 2 -15 0 Q-2 -3 0 -19Z"/>
+            </defs>
+            <g transform="translate(58 151) rotate(-13)"><use href="#star"/></g>
+            <g transform="translate(99 191) scale(.5)"><use href="#star"/></g>
+            <g transform="translate(341 128) rotate(13) scale(.66)"><use href="#star"/></g>
+            <g transform="translate(364 171) scale(.95)"><use href="#star"/></g>
+            <g transform="translate(233 337) rotate(-10) scale(.68)"><use href="#star"/></g>
+            <g transform="translate(187 378) scale(.38)"><use href="#star"/></g>
+          </svg>
+        </div>
+      </section>
+      <footer>
+        <button id="references" class="utility" aria-label="References" aria-haspopup="dialog">
+          <svg class="line" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21"/>
+          </svg>
+          <span>References</span>
+        </button>
+        <button id="quiz" class="pill" aria-haspopup="dialog">
+          <img src="./bolt.svg" width="24" height="26" alt="" /> Quick quiz
+        </button>
+        <button id="motion" class="utility" aria-label="Pause motion">
+          <svg class="line" aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/>
+            <path class="pause" d="M9.6 8.6V15.4M14.4 8.6V15.4"/>
+            <path class="play" d="M10 8L16 12L10 16Z"/>
+          </svg>
+          <span>Pause motion</span>
+        </button>
+      </footer>
+    </main>
+    <dialog aria-labelledby="heading">
+      <button class="close" aria-label="Close" autofocus>
+        <svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg>
+      </button>
+      <div id="panel"></div>
+    </dialog>
   </body>
 </html>

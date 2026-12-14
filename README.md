@@ -1,32 +1,23 @@
-# My Advent of AI Slop entry
+# What gives you energy?
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+[Open the illustrated map](https://bkotrys.github.io/advent-of-slop-13-energy-sources/) · [Advent of AI Slop, Day 13](https://advent-of-slop.quesma.com/day/13/)
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+Why can a walk use up fuel and still leave you feeling more awake? Pick an illustration to explore food, sleep, hydration, movement, daylight or connection. Each topic includes a practical idea and a link to the science. A six-question quiz lets you test what you learned.
 
-## Publishing
+The map respects reduced-motion preferences. You can also pause the arrows and stars at any time.
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+## Sources
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+- Food and energy. [MedlinePlus on carbohydrates](https://medlineplus.gov/carbohydrates.html) and the [USDA Food and Nutrition Information Center](https://www.nal.usda.gov/programs/fnic).
+- Sleep and daylight. [CDC on sleep](https://www.cdc.gov/sleep/about/index.html) and [NIOSH on light and the body clock](https://www.cdc.gov/niosh/work-hour-training-for-nurses/longhours/mod2/19.html).
+- Hydration and relationships. CDC guidance on [water](https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html) and [social connection](https://www.cdc.gov/social-connectedness/improving/index.html).
+- Movement and fatigue. NHS advice on [everyday tiredness](https://www.nhs.uk/live-well/sleep-and-tiredness/self-help-tips-to-fight-fatigue/) and [when to seek help](https://www.nhs.uk/symptoms/tiredness-and-fatigue/).
+- [Fraunces](https://fontsource.org/fonts/fraunces) and [DM Sans](https://fontsource.org/fonts/dm-sans) are bundled locally. The badge and publishing workflow come from the [Advent template](https://github.com/QuesmaOrg/advent-of-slop-template).
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+## How it was made
 
-## More
+Codex used GPT-6.3 Astra, TypeScript, Vite, CSS and SVG. The built-in ImageGen tool drew the [jumping figure](./public/jumper.webp) and [six topic illustrations](./src/sources.webp). The [sharing image](./public/preview.png) is a 1200 × 630 Chrome screenshot.
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+Through the local browser tests, the Codex session recorded 6,236,028 tokens, including 6,129,664 cached input tokens and 28,900 output tokens.
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
-
-```sh
-pnpm install
-pnpm dev      # http://localhost:5173/
-pnpm build
-```
+Run `pnpm install --frozen-lockfile` and `pnpm dev` for local development. Run `pnpm build` to type-check and build. GitHub Actions publishes pushes to `main`.
