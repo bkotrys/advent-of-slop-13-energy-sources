@@ -1,4 +1,4 @@
-import { questions, topics } from './topics';
+import { topics } from './topics';
 
 const map = document.querySelector<HTMLElement>('.map')!;
 const dialog = document.querySelector('dialog')!;
@@ -48,7 +48,6 @@ function drawLines(paths: string[], viewBox: string, layout: string) {
   </svg>`;
 }
 
-const arrow = `<svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></svg>`;
 const external = `<svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19L19 5M6 5H19V18"/></svg>`;
 
 function illustration(index: number) {
@@ -56,7 +55,7 @@ function illustration(index: number) {
 }
 
 map.insertAdjacentHTML('beforeend', drawLines(wide, '0 0 1000 500', 'wide') + drawLines(narrow, '0 0 400 450', 'narrow'));
-topics.forEach(({ name, color }, index) => {
+topics.forEach(({ name, role, color }, index) => {
   const button = document.createElement('button');
   button.className = 'topic';
   button.style.setProperty('--color', color);
@@ -64,10 +63,9 @@ topics.forEach(({ name, color }, index) => {
   button.innerHTML = `${illustration(index)}<span class="label">${name}
     <svg aria-hidden="true" viewBox="0 0 22 22">
       <circle cx="11" cy="11" r="9.5"/>
-      <path class="plus" d="M6.5 11H15.5M11 6.5V15.5"/>
-      <path class="check" d="M6.5 11L10 14.5L16 8"/>
+      <path d="M6.5 11H15.5M11 6.5V15.5"/>
     </svg>
-  </span>`;
+  </span><span class="role">${role}</span>`;
   button.onclick = () => showTopic(index);
   function highlight(on: boolean) {
     map.querySelectorAll(`.route-${index}`).forEach(path => path.classList.toggle('lit', on));
@@ -79,11 +77,9 @@ topics.forEach(({ name, color }, index) => {
   map.append(button);
 });
 
-const buttons = map.querySelectorAll<HTMLButtonElement>('.topic');
-
 function display(content: string) {
   panel.innerHTML = content;
-  if (!dialog.open) dialog.showModal();
+  dialog.showModal();
   const heading = panel.querySelector<HTMLElement>('h2')!;
   heading.id = 'heading';
   heading.tabIndex = -1;
@@ -101,24 +97,13 @@ dialog.addEventListener('click', event => {
 
 function showTopic(index: number) {
   const topic = topics[index]!;
-  const next = (index + 1) % topics.length;
-  const prev = (index + topics.length - 1) % topics.length;
-  buttons[index]!.classList.add('seen');
-  buttons[index]!.setAttribute('aria-label', topic.name + ', explored');
-  display(`<article class="lesson" style="--color: ${topic.color}">
-    <div class="count">${index + 1} / ${topics.length}</div>
+  display(`<article class="detail" style="--color: ${topic.color}">
     ${illustration(index)}
     <h2>${topic.name}</h2>
     <p>${topic.text}</p>
     <div class="tip"><strong>Try this</strong> ${topic.tip}</div>
     <a class="source" href="${topic.url}" target="_blank" rel="noopener">${topic.source} ${external}</a>
-    <div class="actions">
-      <button class="prev" aria-label="Previous topic, ${topics[prev]!.name}">${arrow}</button>
-      <button class="next pill">${topics[next]!.name} ${arrow}</button>
-    </div>
   </article>`);
-  panel.querySelector<HTMLButtonElement>('.prev')!.onclick = () => showTopic(prev);
-  panel.querySelector<HTMLButtonElement>('.next')!.onclick = () => showTopic(next);
 }
 
 document.querySelector<HTMLButtonElement>('#references')!.onclick = () => {
@@ -132,50 +117,3 @@ document.querySelector<HTMLButtonElement>('#references')!.onclick = () => {
       <a href="https://www.nhs.uk/symptoms/tiredness-and-fatigue/" target="_blank" rel="noopener">talk with a healthcare professional</a>.</p>
   </article>`);
 };
-
-function startQuiz() {
-  let score = 0;
-
-  function ask(index: number) {
-    const { prompt, answers, correct, why } = questions[index]!;
-    const last = index === questions.length - 1;
-    display(`<article class="quiz">
-      <div class="count">Quick quiz · ${index + 1} / ${questions.length}</div>
-      <h2>${prompt}</h2>
-      <div class="answers">${answers.map((answer, i) => `<button><b>${'ABC'[i]}</b>${answer}</button>`).join('')}</div>
-      <p class="feedback" role="status"></p>
-      <button class="next pill" hidden>${last ? 'See results' : 'Next question'} ${arrow}</button>
-    </article>`);
-    const options = panel.querySelectorAll<HTMLButtonElement>('.answers button');
-    const next = panel.querySelector<HTMLButtonElement>('.next')!;
-    options.forEach((option, i) => {
-      option.onclick = () => {
-        if (i === correct) score++;
-        options.forEach(button => { button.disabled = true; });
-        options[correct]!.classList.add('correct');
-        if (i !== correct) option.classList.add('wrong');
-        panel.querySelector('.feedback')!.textContent =
-          (i === correct ? 'That’s right! ' : `The correct answer is ${'ABC'[correct]}. `) + why;
-        next.hidden = false;
-        next.focus({ preventScroll: true });
-        next.scrollIntoView({ block: 'nearest' });
-      };
-    });
-    next.onclick = () => last ? finish() : ask(index + 1);
-  }
-
-  function finish() {
-    display(`<article class="results">
-      ${illustration(4)}
-      <h2>${score} out of ${questions.length}</h2>
-      <p>${score === questions.length ? 'You got them all! ' : ''}Food fuels your cells. How energetic you feel also depends on sleep, hydration, movement, daylight and connection.</p>
-      <div class="actions"><button class="retry">Try again</button><button class="done pill">Back to map ${arrow}</button></div>
-    </article>`);
-    panel.querySelector<HTMLButtonElement>('.retry')!.onclick = startQuiz;
-    panel.querySelector<HTMLButtonElement>('.done')!.onclick = () => dialog.close();
-  }
-
-  ask(0);
-}
-
-document.querySelector<HTMLButtonElement>('#quiz')!.onclick = startQuiz;

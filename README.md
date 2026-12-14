@@ -1,8 +1,8 @@
-# What gives you energy?
+# Everyday energy
 
 [Open the illustrated map](https://bkotrys.github.io/advent-of-slop-13-energy-sources/) · [Advent of AI Slop, Day 13](https://advent-of-slop.quesma.com/day/13/)
 
-Why can a walk use up fuel and still leave you feeling more awake? Pick an illustration to explore food, sleep, hydration, movement, daylight or connection. Each topic includes a practical idea and a link to the science. A six-question quiz lets you test what you learned.
+Explore how food fuels your cells and how sleep, hydration, movement, daylight and connection affect how energetic you feel. Each illustration opens a short explanation, a practical idea and a link to the science.
 
 The map respects reduced-motion preferences. You can also pause the arrows and stars at any time.
 
@@ -18,6 +18,6 @@ The map respects reduced-motion preferences. You can also pause the arrows and s
 
 Codex used GPT-6.3 Astra, TypeScript, Vite, CSS and SVG. The built-in ImageGen tool drew the [jumping figure](./public/jumper.webp) and [six topic illustrations](./src/sources.webp). The [sharing image](./public/preview.png) is a 1200 × 630 Chrome screenshot.
 
-Through the local browser tests, the Codex session recorded 6,236,028 tokens, including 6,129,664 cached input tokens and 28,900 output tokens.
+Through the local browser tests of the revised map, the Codex session recorded 10,444,810 tokens, including 10,302,208 cached input tokens and 35,502 output tokens.
 
 Run `pnpm install --frozen-lockfile` and `pnpm dev` for local development. Run `pnpm build` to type-check and build. GitHub Actions publishes pushes to `main`.
