@@ -3,69 +3,79 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Everyday energy · Advent of AI Slop, Day 13</title>
-    <meta name="description" content="Explore an illustrated map of how food, sleep, water, movement, daylight and connection shape your energy." />
+    <title>The energy within · Cellular respiration</title>
+    <meta name="description" content="Follow glucose and oxygen into a muscle cell. See how electrons drive proton pumps, turn ATP synthase and power a single step." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Everyday energy" />
-    <meta property="og:description" content="See how food fuels your body and how sleep, hydration, movement, daylight and connection can affect how energetic you feel." />
+    <meta property="og:title" content="The energy within" />
+    <meta property="og:description" content="An interactive journey from a bite of food and a breath of air to the molecular motor that makes ATP." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
-    <meta property="og:image:alt" content="A woman leaps between illustrations of food, sleep, water, movement, daylight and connection." />
+    <meta property="og:image:alt" content="A luminous human figure shows the paths glucose and oxygen take to a working muscle." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#fff8e8" />
-    <meta name="color-scheme" content="only light" />
-    <!-- A forced color inversion can give the transparent layers of the diagram opaque backgrounds. -->
+    <meta name="theme-color" content="#030c11" />
+    <meta name="color-scheme" content="dark" />
     <meta name="darkreader-lock" />
-    <link rel="icon" type="image/svg+xml" href="./bolt.svg" />
+    <link rel="icon" type="image/svg+xml" href="./orbit.svg" />
     <link rel="stylesheet" href="./src/style.css" />
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
     <advent-badge day="13" name="Energy sources"></advent-badge>
+    <header>
+      <a class="brand" href="#body"><img src="./orbit.svg" alt="" width="42" height="42" />Cellular respiration</a>
+      <div class="tools">
+        <button id="references" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21"/></svg>
+          Sources
+        </button>
+      </div>
+    </header>
     <main>
-      <header>
-        <h1>Everyday <em>energy<svg aria-hidden="true" viewBox="0 0 302 24" preserveAspectRatio="none">
-          <path d="M4 19Q108 -8 294 11Q300 12 300 15Q299 17 291 16Q149 5 12 23Q0 24 4 19Z"/>
-        </svg></em></h1>
-        <p>Explore what fuels your body and helps you feel awake.</p>
-      </header>
-      <section class="map" aria-label="Six influences on your energy">
-        <div class="figure" aria-hidden="true">
-          <img src="./jumper.webp" width="1254" height="1254" alt="" fetchpriority="high" />
-          <svg class="sparks" viewBox="0 0 400 400">
-            <defs>
-              <path id="star" d="M0 -19 Q2 -2 14 0 Q1 3 0 19 Q-3 2 -15 0 Q-2 -3 0 -19Z"/>
-            </defs>
-            <g transform="translate(58 151) rotate(-13)"><use href="#star"/></g>
-            <g transform="translate(99 191) scale(.5)"><use href="#star"/></g>
-            <g transform="translate(341 128) rotate(13) scale(.66)"><use href="#star"/></g>
-            <g transform="translate(364 171) scale(.95)"><use href="#star"/></g>
-            <g transform="translate(233 337) rotate(-10) scale(.68)"><use href="#star"/></g>
-            <g transform="translate(187 378) scale(.38)"><use href="#star"/></g>
-          </svg>
+      <article>
+        <div class="copy">
+          <div class="eyebrow" id="location"></div>
+          <h1 tabindex="-1"></h1>
+          <p id="summary"></p>
         </div>
-      </section>
-      <footer>
-        <button id="references" class="utility" aria-label="References" aria-haspopup="dialog">
-          <svg class="line" aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21"/>
-          </svg>
-          <span>References</span>
-        </button>
-        <button id="motion" class="utility" aria-label="Pause motion">
-          <svg class="line" aria-hidden="true" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="10"/>
-            <path class="pause" d="M9.6 8.6V15.4M14.4 8.6V15.4"/>
-            <path class="play" d="M10 8L16 12L10 16Z"/>
-          </svg>
-          <span>Pause motion</span>
-        </button>
-      </footer>
+        <div id="experiment" hidden>
+          <button role="switch" aria-checked="true" id="oxygen" aria-label="Oxygen supply">
+            <i aria-hidden="true"></i> Oxygen <strong>on</strong>
+          </button>
+          <p id="response" role="status"></p>
+        </div>
+        <div class="actions">
+          <button id="detail" aria-haspopup="dialog">The science <span aria-hidden="true">+</span></button>
+        </div>
+      </article>
+      <figure aria-label="Animated diagram with interactive labels">
+        <div id="stage">
+          <div class="halo" aria-hidden="true"></div>
+          <img class="specimen body" src="./src/body.webp" alt="" fetchpriority="high" />
+          <img class="specimen cell" src="./src/cell.webp" alt="" fetchpriority="low" />
+          <img class="specimen mito" src="./src/mitochondrion.webp" alt="" fetchpriority="low" />
+          <canvas width="1200" height="1200" aria-hidden="true"></canvas>
+          <svg id="leaders" aria-hidden="true" viewBox="0 0 800 800"></svg>
+          <div id="labels"></div>
+        </div>
+        <figcaption class="sr"></figcaption>
+      </figure>
     </main>
+    <footer>
+      <div class="playback" role="group" aria-label="Playback">
+        <button id="motion">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path class="pause" d="M8 5v14m8-14v14"/><path class="play" d="M6 4l14 8-14 8z"/></svg>
+        </button>
+        <button id="next" aria-label="Next scene" title="Next scene">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l11 7-11 7z" fill="currentColor"/><path d="M19 5v14" stroke-width="2.5"/></svg>
+        </button>
+        <button id="speed" title="Change playback speed" aria-label="Change playback speed, currently 1×">1×</button>
+      </div>
+      <nav id="chapters" aria-label="Explore cellular respiration"></nav>
+    </footer>
     <dialog aria-labelledby="heading">
       <button class="close" aria-label="Close" autofocus>
-        <svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg>
       </button>
       <div id="panel"></div>
     </dialog>

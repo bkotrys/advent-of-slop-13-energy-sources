@@ -1,23 +1,23 @@
-# Everyday energy
+# The energy within
 
-[Open the illustrated map](https://bkotrys.github.io/advent-of-slop-13-energy-sources/) · [Advent of AI Slop, Day 13](https://advent-of-slop.quesma.com/day/13/)
+[Watch the animation](https://bkotrys.github.io/advent-of-slop-13-energy-sources/) · [Advent of AI Slop, Day 13](https://advent-of-slop.quesma.com/day/13/)
 
-Explore how food fuels your cells and how sleep, hydration, movement, daylight and connection affect how energetic you feel. Each illustration opens a short explanation, a practical idea and a link to the science.
+Follow glucose and oxygen into a human muscle cell. Six scenes show glycolysis, the Krebs cycle, electron transport, ATP synthase and a muscle contraction. The 76-second sequence loops automatically. Select the animation to skip ahead, or use the chapter strip, arrow keys and speed control. Reduced-motion mode starts paused.
 
-The map respects reduced-motion preferences. You can also pause the arrows and stars at any time.
+In [electron transport](https://bkotrys.github.io/advent-of-slop-13-energy-sources/#transport), turn off oxygen and watch the gradient drain. Switch to [ATP synthase](https://bkotrys.github.io/advent-of-slop-13-energy-sources/#synthase) to see how the motor responds. Particle counts, proportions and rates are illustrative.
 
 ## Sources
 
-- Food and energy. [MedlinePlus on carbohydrates](https://medlineplus.gov/carbohydrates.html) and the [USDA Food and Nutrition Information Center](https://www.nal.usda.gov/programs/fnic).
-- Sleep and daylight. [CDC on sleep](https://www.cdc.gov/sleep/about/index.html) and [NIOSH on light and the body clock](https://www.cdc.gov/niosh/work-hour-training-for-nurses/longhours/mod2/19.html).
-- Hydration and relationships. CDC guidance on [water](https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html) and [social connection](https://www.cdc.gov/social-connectedness/improving/index.html).
-- Movement and fatigue. NHS advice on [everyday tiredness](https://www.nhs.uk/live-well/sleep-and-tiredness/self-help-tips-to-fight-fatigue/) and [when to seek help](https://www.nhs.uk/symptoms/tiredness-and-fatigue/).
-- [Fraunces](https://fontsource.org/fonts/fraunces) and [DM Sans](https://fontsource.org/fonts/dm-sans) are bundled locally. The badge and publishing workflow come from the [Advent template](https://github.com/QuesmaOrg/advent-of-slop-template).
+- Food and oxygen. [NIDDK on digestion](https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works) and [NHLBI on respiration](https://www.nhlbi.nih.gov/health/lungs/respiratory-system).
+- Glucose breakdown. OpenStax on [glycolysis](https://openstax.org/books/biology-2e/pages/7-2-glycolysis), [pyruvate and the citric acid cycle](https://openstax.org/books/biology/pages/7-3-oxidation-of-pyruvate-and-the-citric-acid-cycle) and [metabolism without oxygen](https://openstax.org/books/biology-2e/pages/7-5-metabolism-without-oxygen).
+- ATP production. [Molecular Biology of the Cell](https://www.ncbi.nlm.nih.gov/books/NBK26882/), [oxidative phosphorylation](https://www.ncbi.nlm.nih.gov/books/NBK9885/) and [RCSB PDB-101 on ATP synthase](https://pdb101.rcsb.org/motm/72).
+- Muscle work. [NIGMS on ATP](https://nigms.nih.gov/biobeat/2022/11/science-snippet-atps-amazing-power) and [actin and myosin](https://www.ncbi.nlm.nih.gov/books/NBK9961/).
+- [DM Sans](https://fontsource.org/fonts/dm-sans) and [Instrument Serif](https://fontsource.org/fonts/instrument-serif) are bundled locally. The badge and deployment workflow come from the [Advent template](https://github.com/QuesmaOrg/advent-of-slop-template).
 
 ## How it was made
 
-Codex used GPT-6.3 Astra, TypeScript, Vite, CSS and SVG. The built-in ImageGen tool drew the [jumping figure](./public/jumper.webp) and [six topic illustrations](./src/sources.webp). The [sharing image](./public/preview.png) is a 1200 × 630 Chrome screenshot.
+Codex used GPT-6.3 Astra, TypeScript, Canvas, SVG and Vite. Built-in ImageGen produced the [body](./src/body.webp), [cell interior](./src/cell.webp) and [mitochondrion](./src/mitochondrion.webp). The particle paths, membrane, turbine and moving filaments are drawn in code. The [sharing image](./public/preview.png) is a 1200 × 630 Chrome screenshot.
 
-Through the local browser tests of the revised map, the Codex session recorded 10,444,810 tokens, including 10,302,208 cached input tokens and 35,502 output tokens.
+Through local development and browser testing, including earlier versions, Codex recorded 28,980,163 tokens, including 28,567,228 cached input tokens and 79,175 output tokens.
 
 Run `pnpm install --frozen-lockfile` and `pnpm dev` for local development. Run `pnpm build` to type-check and build. GitHub Actions publishes pushes to `main`.

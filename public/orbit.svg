@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#ffba72" stroke-width="1.45">
+  <defs><ellipse id="petal" rx="8" ry="22" cx="24" cy="24"/></defs>
+  <use href="#petal" transform="rotate(0 24 24)"/>
+  <use href="#petal" transform="rotate(20 24 24)"/>
+  <use href="#petal" transform="rotate(40 24 24)"/>
+  <use href="#petal" transform="rotate(60 24 24)"/>
+  <use href="#petal" transform="rotate(80 24 24)"/>
+  <use href="#petal" transform="rotate(100 24 24)"/>
+  <use href="#petal" transform="rotate(120 24 24)"/>
+  <use href="#petal" transform="rotate(140 24 24)"/>
+  <use href="#petal" transform="rotate(160 24 24)"/>
+</svg>

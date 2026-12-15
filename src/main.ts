@@ -1,119 +1,254 @@
-import { topics } from './topics';
+import { chapters, references, type Source } from './chapters';
+import { paint, Respiration } from './model';
 
-const map = document.querySelector<HTMLElement>('.map')!;
-const dialog = document.querySelector('dialog')!;
-const panel = document.querySelector<HTMLElement>('#panel')!;
-const motion = document.querySelector<HTMLButtonElement>('#motion')!;
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-function setPaused(paused: boolean) {
-  document.body.classList.toggle('paused', paused);
-  const label = paused ? 'Play motion' : 'Pause motion';
-  motion.setAttribute('aria-label', label);
-  motion.querySelector('span')!.textContent = label;
-}
-
-setPaused(reduceMotion.matches);
-reduceMotion.addEventListener('change', () => setPaused(reduceMotion.matches));
-motion.onclick = () => setPaused(!document.body.classList.contains('paused'));
-
-// One curved path per topic, in reading order. Portrait screens need more vertical space.
-const wide = [
-  'M248 62 Q282 49 319 89',
-  'M753 62 Q719 45 675 72',
-  'M143 228 C196 188 269 254 234 260 C204 264 265 197 342 229',
-  'M852 226 C795 200 751 259 707 241 Q686 232 659 233',
-  'M258 400 Q306 411 351 369',
-  'M742 404 Q707 415 678 382',
-];
-const narrow = [
-  'M121 60 Q164 61 174 111',
-  'M279 60 Q236 58 234 111',
-  'M91 210 Q108 199 126 211',
-  'M309 210 Q291 199 274 211',
-  'M124 369 Q159 363 173 297',
-  'M276 369 Q242 363 220 296',
+const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const canvas = get<HTMLCanvasElement>('#stage canvas');
+const ctx = canvas.getContext('2d')!;
+ctx.scale(canvas.width / 800, canvas.height / 800);
+const dialog = get<HTMLDialogElement>('dialog');
+const panel = get('#panel');
+const model = new Respiration();
+const nav = get('#chapters');
+const heading = get('h1');
+const motion = get('#motion');
+const oxygen = get('#oxygen');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let paused = reduced.matches;
+let current = 0;
+const durations = [10, 12, 12, 15, 15, 12];
+const rates = [1, 1.5, 2, 0.5];
+let speed = 0;
+let elapsed = 0;
+const stage = get('#stage');
+const speedButton = get('#speed');
+const ids = ['body', 'glycolysis', 'krebs', 'transport', 'synthase', 'muscle'];
+const illustrations = [
+  'The lungs take up oxygen, the intestine absorbs glucose, and blood supplies a muscle.',
+  'Six carbon atoms in one glucose separate into two groups of three. Net gain of two ATP.',
+  'The citric acid cycle takes place inside the folded membrane of the mitochondrion.',
+  'Electrons pass from NADH to oxygen, driving protons from the matrix across the membrane.',
+  'Returning protons turn the ring and central shaft. The outer head stays still and releases ATP.',
+  'A myosin head grips actin, pulls, lets go when ATP binds and resets to pull again.',
 ];
 
-function drawLines(paths: string[], viewBox: string, layout: string) {
-  const size = layout === 'narrow' ? 13 : 18;
-  return `<svg class="lines ${layout}" aria-hidden="true" viewBox="${viewBox}">
-    <defs>
-      <marker id="arrow-${layout}" markerUnits="userSpaceOnUse" orient="auto" viewBox="0 0 16 18"
-        markerWidth="${size}" markerHeight="${size}" refX="13" refY="9">
-        <path d="M2 2 Q7 7 14 9 Q7 10 2 16" />
-      </marker>
-    </defs>
-    ${paths.map((d, index) => `<path class="route route-${index}" d="${d}" marker-end="url(#arrow-${layout})"/>`).join('')}
-  </svg>`;
-}
-
-const external = `<svg class="line" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19L19 5M6 5H19V18"/></svg>`;
-
-function illustration(index: number) {
-  return `<span class="art" style="background-position: ${topics[index]!.sprite}" aria-hidden="true"></span>`;
-}
-
-map.insertAdjacentHTML('beforeend', drawLines(wide, '0 0 1000 500', 'wide') + drawLines(narrow, '0 0 400 450', 'narrow'));
-topics.forEach(({ name, role, color }, index) => {
-  const button = document.createElement('button');
-  button.className = 'topic';
-  button.style.setProperty('--color', color);
-  button.setAttribute('aria-haspopup', 'dialog');
-  button.innerHTML = `${illustration(index)}<span class="label">${name}
-    <svg aria-hidden="true" viewBox="0 0 22 22">
-      <circle cx="11" cy="11" r="9.5"/>
-      <path d="M6.5 11H15.5M11 6.5V15.5"/>
-    </svg>
-  </span><span class="role">${role}</span>`;
-  button.onclick = () => showTopic(index);
-  function highlight(on: boolean) {
-    map.querySelectorAll(`.route-${index}`).forEach(path => path.classList.toggle('lit', on));
-  }
-  button.onpointerenter = () => highlight(true);
-  button.onpointerleave = () => highlight(false);
-  button.onfocus = () => highlight(button.matches(':focus-visible'));
-  button.onblur = () => highlight(false);
-  map.append(button);
-});
-
-function display(content: string) {
+function showDialog(content: string) {
   panel.innerHTML = content;
   dialog.showModal();
-  const heading = panel.querySelector<HTMLElement>('h2')!;
-  heading.id = 'heading';
-  heading.tabIndex = -1;
-  heading.focus({ preventScroll: true });
   panel.scrollTop = 0;
+  panel.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
 }
 
-document.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close();
-dialog.addEventListener('click', event => {
-  if (event.target !== dialog) return;
-  const rect = dialog.getBoundingClientRect();
-  const { clientX: x, clientY: y } = event;
-  if (x < rect.left || y < rect.top || x > rect.right || y > rect.bottom) dialog.close();
+function reading(keys: Source[]) {
+  return `<ul>${keys
+    .map((key) => {
+      const [publisher, title, url] = references[key];
+      return `<li><a href="${url}" target="_blank" rel="noopener"><span><small>${publisher}</small>${title}</span>↗</a></li>`;
+    })
+    .join('')}</ul>`;
+}
+
+get('#references').onclick = () =>
+  showDialog(`
+  <div class="eyebrow">Further reading</div><h2 tabindex="-1" id="heading">Sources</h2>
+  <p>This journey follows one glucose molecule through aerobic respiration in a human muscle cell. The images and moving particles are schematic, with sizes, speeds and counts chosen for clarity.</p>
+  ${reading(Object.keys(references) as Source[])}`);
+
+get('#detail').onclick = () => {
+  const { location, detail } = chapters[current]!;
+  showDialog(`<div class="eyebrow">${location}</div>
+    <h2 tabindex="-1" id="heading">${detail.title}</h2>
+    ${detail.paragraphs.map((p) => `<p>${p}</p>`).join('')}
+    <div class="formula">${detail.equation}</div>
+    ${reading(detail.refs)}`);
+};
+
+get('.close').onclick = () => dialog.close();
+dialog.addEventListener('click', (event) => {
+  const box = dialog.getBoundingClientRect();
+  if (
+    event.target === dialog &&
+    (event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom)
+  )
+    dialog.close();
 });
 
-function showTopic(index: number) {
-  const topic = topics[index]!;
-  display(`<article class="detail" style="--color: ${topic.color}">
-    ${illustration(index)}
-    <h2>${topic.name}</h2>
-    <p>${topic.text}</p>
-    <div class="tip"><strong>Try this</strong> ${topic.tip}</div>
-    <a class="source" href="${topic.url}" target="_blank" rel="noopener">${topic.source} ${external}</a>
-  </article>`);
+function labelSpecimen() {
+  const chapter = chapters[current]!;
+  get('figcaption').textContent = illustrations[current]!;
+  const labels = get('#labels');
+  labels.replaceChildren();
+  document.querySelector('#leaders')!.innerHTML = chapter.labels
+    .map(({ name, pin, cool, text, ref }) => {
+      const [x, y, tx, ty] = pin;
+      const color = cool ? 'var(--cyan)' : 'var(--gold)';
+      const tag = document.createElement('button');
+      tag.style.cssText = `--mark:${color};left:${tx / 8}%;top:${ty / 8}%`;
+      tag.setAttribute('aria-haspopup', 'dialog');
+      tag.innerHTML = `<i aria-hidden="true">+</i>${name}`;
+      tag.onclick = () =>
+        showDialog(`<div class="eyebrow">${chapter.location}</div>
+       <h2 id="heading" tabindex="-1">${name}</h2><p>${text}</p>${reading([ref])}`);
+      labels.append(tag);
+      const bend = tx + (x > tx ? 1 : -1) * Math.min(76, Math.abs(tx - x) * 0.47);
+      return `<g stroke="${color}" fill="none">
+      <path d="M${x} ${y} L${bend} ${ty} H${tx}"/>
+      <circle cx="${x}" cy="${y}" r="11"/>
+      <circle cx="${x}" cy="${y}" r="4" fill="${color}"/>
+    </g>`;
+    })
+    .join('');
 }
 
-document.querySelector<HTMLButtonElement>('#references')!.onclick = () => {
-  display(`<article class="references">
-    <h2>References</h2>
-    <p>Food supplies <a href="https://www.nal.usda.gov/programs/fnic" target="_blank" rel="noopener">energy measured in calories</a>. The other five topics explore what helps you feel awake, rested and ready to move.</p>
-    <ul>${topics.map(({ url, source, title }, i) => `<li><a href="${url}" target="_blank" rel="noopener">
-      ${illustration(i)}<span><small>${source}</small>${title}</span>${external}
-    </a></li>`).join('')}</ul>
-    <p class="note">If fatigue lasts for weeks without a clear reason or affects everyday life,
-      <a href="https://www.nhs.uk/symptoms/tiredness-and-fatigue/" target="_blank" rel="noopener">talk with a healthcare professional</a>.</p>
-  </article>`);
+function updateExperiment() {
+  const on = model.oxygen;
+  const synthase = current === 4;
+  const flowing = model.gradient > 0;
+  const message = on
+    ? model.gradient < 0.97
+      ? 'Pumping resumes. The gradient rebuilds.'
+      : synthase
+        ? 'Protons return through the spinning motor.'
+        : 'Pumps move protons out of the matrix.'
+    : flowing
+      ? 'Pumping stops. The stored gradient is draining.'
+      : synthase
+        ? 'The motor stops making ATP. Glycolysis can still run.'
+        : 'Electron flow stops. The gradient has dissipated.';
+  const response = get('#response');
+  if (response.textContent !== message) response.textContent = message;
+}
+
+oxygen.onclick = () => {
+  elapsed = 0;
+  model.oxygen = !model.oxygen;
+  oxygen.setAttribute('aria-checked', String(model.oxygen));
+  get('#oxygen strong').textContent = model.oxygen ? 'on' : 'off';
+  if (paused) model.gradient = model.oxygen ? 1 : 0;
+  updateExperiment();
+  paint(ctx, current, model);
 };
+
+function setPaused(value: boolean) {
+  paused = value;
+  document.body.classList.toggle('paused', paused);
+  const title = paused ? 'Play animation' : 'Pause animation';
+  motion.title = title;
+  motion.setAttribute('aria-label', title);
+}
+
+setPaused(paused);
+reduced.addEventListener('change', () => setPaused(reduced.matches));
+motion.onclick = () => setPaused(!paused);
+speedButton.onclick = () => {
+  speed = (speed + 1) % rates.length;
+  speedButton.textContent = `${rates[speed]}×`;
+  speedButton.setAttribute('aria-label', `Change playback speed, currently ${rates[speed]}×`);
+};
+
+// Miniatures of the actual specimens double as direct, non-linear navigation.
+chapters.forEach((chapter, i) => {
+  const a = document.createElement('a');
+  a.href = '#' + ids[i];
+  a.title = chapter.nav;
+  a.onclick = (event) => {
+    if (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey) return;
+    event.preventDefault();
+    select(i);
+  };
+  a.innerHTML = `<span class="thumb"></span><span class="nav-name">${chapter.nav}</span>`;
+  if (i >= 3) {
+    const preview = document.createElement('canvas');
+    preview.width = preview.height = 140;
+    const p = preview.getContext('2d')!;
+    p.scale(0.175, 0.175);
+    paint(p, i, model);
+    a.querySelector('.thumb')!.append(preview);
+  }
+  nav.append(a);
+});
+
+function select(index: number, initial = false) {
+  if (dialog.open) dialog.close();
+  elapsed = 0;
+  current = index;
+  model.time = 0;
+  if (current !== 3 && current !== 4 && !model.oxygen) {
+    model.oxygen = true;
+    model.gradient = 1;
+    oxygen.setAttribute('aria-checked', 'true');
+    get('#oxygen strong').textContent = 'on';
+  }
+  if (!initial) history.replaceState(null, '', '#' + ids[index]);
+  const chapter = chapters[index]!;
+  document.body.dataset.scene = ids[index];
+  get('#location').textContent = chapter.location;
+  heading.innerHTML = `${chapter.heading[0]} <em>${chapter.heading[1]}</em>`;
+  get('#summary').textContent = chapter.summary;
+  nav.style.setProperty('--played', '0');
+  get('#experiment').hidden = !(current === 3 || current === 4);
+  updateExperiment();
+  const links = nav.querySelectorAll('a');
+  links.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current', 'step');
+    else link.removeAttribute('aria-current');
+  });
+  labelSpecimen();
+  paint(ctx, current, model);
+  if (!initial && !paused) {
+    for (const node of [get('.copy'), canvas, get('#labels')])
+      node.animate(
+        [
+          { opacity: 0.12, filter: 'blur(8px)' },
+          { opacity: 1, filter: 'blur(0px)' },
+        ],
+        { duration: 450, easing: 'ease-out' },
+      );
+  }
+}
+
+function fromHash() {
+  return Math.max(0, ids.indexOf(location.hash.slice(1)));
+}
+function move(direction: number) {
+  select((current + direction + ids.length) % ids.length);
+}
+get('#next').onclick = () => move(1);
+stage.onclick = (event) => {
+  if (!(event.target as Element).closest('button')) move(1);
+};
+window.addEventListener('hashchange', () => select(fromHash()));
+document.addEventListener('keydown', (e) => {
+  if (dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.code === 'Space' && e.target === document.body) {
+    e.preventDefault();
+    if (!e.repeat) setPaused(!paused);
+  }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    move(e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
+select(fromHash(), true);
+
+// Sleeping tabs and open reading panels do not advance the simulation.
+let last = performance.now();
+function frame(now: number) {
+  const dt = now - last;
+  if (dt >= 1000 / 40) {
+    last = now;
+    if (!paused && !document.hidden && !dialog.open) {
+      const step = Math.min(0.09, dt / 1000) * rates[speed]!;
+      model.update(step);
+      elapsed += step;
+      if (elapsed >= durations[current]!) move(1);
+      nav.style.setProperty('--played', String(elapsed / durations[current]!));
+      paint(ctx, current, model);
+      if (!get('#experiment').hidden) updateExperiment();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
