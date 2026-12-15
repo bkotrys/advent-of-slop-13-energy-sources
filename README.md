@@ -2,7 +2,7 @@
 
 [Watch the animation](https://bkotrys.github.io/advent-of-slop-13-energy-sources/) · [Advent of AI Slop, Day 13](https://advent-of-slop.quesma.com/day/13/)
 
-Follow glucose and oxygen into a human muscle cell. Six scenes show glycolysis, the Krebs cycle, electron transport, ATP synthase and a muscle contraction. The 76-second sequence loops automatically. Select the animation to skip ahead, or use the chapter strip, arrow keys and speed control. Reduced-motion mode starts paused.
+Follow glucose and oxygen into a human muscle cell. Six scenes show glycolysis, the Krebs cycle, electron transport, ATP synthase and a muscle contraction. The 60-second sequence loops automatically. Select the animation to skip ahead, or use the chapter strip, arrow keys and speed control. Reduced-motion mode starts paused.
 
 In [electron transport](https://bkotrys.github.io/advent-of-slop-13-energy-sources/#transport), turn off oxygen and watch the gradient drain. Switch to [ATP synthase](https://bkotrys.github.io/advent-of-slop-13-energy-sources/#synthase) to see how the motor responds. Particle counts, proportions and rates are illustrative.
 
